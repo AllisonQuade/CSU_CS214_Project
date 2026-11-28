@@ -21,11 +21,23 @@ public class Test_service_UserSimilarity {
 
         userSimilarityService.calcUserSimilarity(userSongCSVDataLoadService.getUserList(),
                 userSongCSVDataLoadService.getMasterSongNameList());
-                
+
         Double[][] exampleMatrix = userSimilarityService.getUserSimilarityMatrix();
 
         assertEquals(2, exampleMatrix.length);
         assertEquals(2, exampleMatrix[0].length);
         assertNotNull(exampleMatrix[0][1]);
     }
+
+    // @Test
+    // public void test_initilizeSimilarUserListKey_noUser() {
+    // service_UserSongCSVDataLoad userSongCSVDataLoadService = new
+    // service_UserSongCSVDataLoad();
+    // service_UserSimilarity userSimilarityService = new service_UserSimilarity();
+
+    // userSimilarityService.initilizeSimilarUserListKey(userSongCSVDataLoadService.getUserList());
+
+    // assertNotNull(userSongCSVDataLoadService.getUserList());
+    // assertTrue(userSongCSVDataLoadService.getUserList().isEmpty());
+    // }
 }

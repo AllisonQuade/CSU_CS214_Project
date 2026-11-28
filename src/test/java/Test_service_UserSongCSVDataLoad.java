@@ -40,6 +40,16 @@ public class Test_service_UserSongCSVDataLoad {
     }
 
     @Test
+    void test_ProcessSongData_Add() throws IOException {
+        service_UserSongCSVDataLoad userSongCSVDataLoadService = new service_UserSongCSVDataLoad();
+        // TreeMap<String, Cs214Song> songList = new TreeMap<>();
+        userSongCSVDataLoadService.processSongData("song1", 5);
+        assertTrue(userSongCSVDataLoadService.getSongList().containsKey("song1"));
+        data_Song currSong = userSongCSVDataLoadService.getSongList().get("song1");
+        assertEquals(1, currSong.getNumberSongsOccured());
+    }
+
+    @Test
     public void test_DataCleaner() throws IOException {
         service_UserSongCSVDataLoad service_UserSongCSVDataLoad = new service_UserSongCSVDataLoad();
 

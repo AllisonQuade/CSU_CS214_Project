@@ -72,7 +72,7 @@ public class Test_PrinterService {
     public void test_NullRecordParameter() {
         IllegalArgumentException e = assertThrows(
                 IllegalArgumentException.class,
-                () -> new service_CSVPrinter("file1.csv").printRecord(null),
+                () -> new service_CSVPrinter("database/files/testfiles/outputfiles/file1.csv").printRecord(null),
                 "test_NullValueParameter did not return expected exception.");
 
         util_FormatOutput.printError(e.getMessage());
