@@ -49,7 +49,7 @@ public class SongUserServicePA4V2 {
         }
 
         if (fileService.getUserList() == null) {
-            throw new IllegalArgumentException("songs parameter required.");
+            throw new IllegalArgumentException("songs input required.");
         }
     }
 
