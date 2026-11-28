@@ -35,7 +35,8 @@ public class service_UserSimilarity {
         for (Map.Entry<String, data_User> userEntryRow : userList.entrySet()) {
             int secondUserIndex = 0;
             for (Map.Entry<String, data_User> userEntryColumn : userList.entrySet()) {
-                double calcSongPair = calcSongPairDistance(userEntryRow.getValue(), userEntryColumn.getValue(), masterSongNameList);
+                double calcSongPair = calcSongPairDistance(userEntryRow.getValue(), userEntryColumn.getValue(),
+                        masterSongNameList);
                 userSimilarityMatrix[firstUserIndex][secondUserIndex] = calcSongPair;
 
                 populateUserSimilarityMap(userEntryRow.getValue(), userEntryColumn.getValue(), calcSongPair);
@@ -50,8 +51,8 @@ public class service_UserSimilarity {
     private void initilizeSimilarUserListKey(TreeMap<String, data_User> userList) {
         this.similarUserList = new TreeMap<>();
         for (Map.Entry<String, data_User> userEntry : userList.entrySet()) { // populate
-                                                                                              // similarUserList treemap
-                                                                                              // for all
+                                                                             // similarUserList treemap
+                                                                             // for all
             // users
             this.similarUserList.put(userEntry.getValue(), new TreeMap<Double, data_User>());
         }
@@ -85,10 +86,10 @@ public class service_UserSimilarity {
         double[] song2Ratings = new double[masterSongNameList.size()];
         boolean usersHaveSharedSong = false;
 
-        TreeMap<String, Double> secondUserSongList = secondUser.getSongList();
+        TreeMap<String, Double> secondUserSongList = secondUser.getUserSongList();
         int index = 0;
 
-        for (Map.Entry<String, Double> songNameRatingEntry : firstUser.getSongList().entrySet()) {
+        for (Map.Entry<String, Double> songNameRatingEntry : firstUser.getUserSongList().entrySet()) {
             Double song1 = firstUser.getSongNormalizedRating(songNameRatingEntry.getValue());
             Double song2 = secondUser.getSongNormalizedRating(secondUserSongList.get(songNameRatingEntry.getKey()));
 

@@ -63,7 +63,7 @@ public class Test_SongUserServicePA2 {
     public void test_UserSongCountSuccess() throws IOException {
         service_UserSongCSVDataLoad fileService = new service_UserSongCSVDataLoad();
         fileService.loadFileData("database/files/testfiles/PA2tests/test_usersongcount_success.csv");
-        assertEquals(3, fileService.getUserList().get("user1").getSongList().size(),
+        assertEquals(3, fileService.getUserList().get("user1").getUserSongList().size(),
                 "test_UserSongCountSuccess did not return expected exception.");
     }
 

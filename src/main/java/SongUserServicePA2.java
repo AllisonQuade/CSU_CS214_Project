@@ -58,7 +58,7 @@ public class SongUserServicePA2 {
             for (Map.Entry<String, data_User> entry : fileService.getUserList().entrySet()) {
 
                 String userName = entry.getKey();
-                TreeMap<String, Double> songNameRating = entry.getValue().getSongList();
+                TreeMap<String, Double> songNameRating = entry.getValue().getUserSongList();
 
                 // Step through each song/rating for this user
                 Double rating;

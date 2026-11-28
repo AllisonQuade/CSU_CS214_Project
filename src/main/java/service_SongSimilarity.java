@@ -68,7 +68,8 @@ public class service_SongSimilarity {
         return new EuclideanDistance().compute(song1NormalizedRating, song2NormalizedRating);
     }
 
-    public double calcEuclideanDistance(ArrayList<Double> song1NormalizedRating, ArrayList<Double> song2NormalizedRating) {
+    public double calcEuclideanDistance(ArrayList<Double> song1NormalizedRating,
+            ArrayList<Double> song2NormalizedRating) {
         double[] song1NormalizedRatingArray = song1NormalizedRating.stream()
                 .mapToDouble(Double::doubleValue)
                 .toArray();
@@ -105,7 +106,7 @@ public class service_SongSimilarity {
      * @return Arraylist of ratings.
      */
     private ArrayList<Double> getSongRatingArray(Map.Entry<String, data_User> userEntry) {
-        TreeMap<String, Double> songNameRating = userEntry.getValue().getSongList();
+        TreeMap<String, Double> songNameRating = userEntry.getValue().getUserSongList();
         ArrayList<Double> songRating = new ArrayList<>(songNameRating.values());
         return songRating;
     }

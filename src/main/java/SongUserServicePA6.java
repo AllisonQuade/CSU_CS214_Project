@@ -13,7 +13,7 @@ public class SongUserServicePA6 {
     service_UserSongCSVDataLoad fileService;
     service_SongSimilarity songSimilarityService;
     service_UserSimilarity userSimilarityService;
-    service_UserPrediction userPredictionService;
+    service_UserRatingsAndPrediction userRatingsAndPredictionService;
     service_Clustering clusteringService;
 
     private String[] userSongNamesSelection;
@@ -27,50 +27,69 @@ public class SongUserServicePA6 {
         fileService = new service_UserSongCSVDataLoad();
         songSimilarityService = new service_SongSimilarity();
         userSimilarityService = new service_UserSimilarity();
-        userPredictionService = new service_UserPrediction();
-        
+        userRatingsAndPredictionService = new service_UserRatingsAndPrediction();
 
         fileService.loadAndCleanAndProcessFileData(inputFile);
 
         userSimilarityService.calcUserSimilarity(fileService.getUserList(), fileService.getMasterSongNameList());
 
-        userPredictionService.predictMissingUserSongRating(dontAllowEmptyUserSongPredictionRatings,
+        userRatingsAndPredictionService.predictMissingUserSongRating(dontAllowEmptyUserSongPredictionRatings,
                 userSimilarityService.getSimilarUserList());
-        userPredictionService.populateMissingRatingsWithPredictions(fileService.getUserList());
+        userRatingsAndPredictionService.populateMissingRatingsWithPredictions(fileService.getUserList());
     }
 
     public void loadAndProcessDataUserClustering(String inputFile, String[] userSongSelection, int kNumOfCentorids)
             throws IOException { // PA5
         this.userSongNamesSelection = userSongSelection;
+
+        validatekNumOfCentroids(kNumOfCentorids);
         this.kNumberOfCentroids = kNumOfCentorids;
+
+        validateUserSongSelection();
+
         validateDuplicateUserSelection();
 
         loadAndProcessDataPrediction(inputFile, false);
 
         fileService.assertLoadedSongListContainsSongs(this.userSongNamesSelection);
-        fileService.replaceNaNWithWeightedAverageRating();
+        userRatingsAndPredictionService.replaceNaNWithWeightedAverageRating(fileService.getUserList(),
+                fileService.getSongList());
 
         // Up until this point, I have only been working with users and song lists in
         // the userList tree map
         // Now move all data from userList.songList treemap into the
         // songList.songEnrichedRatings ArrayList
-        fileService.populateSongListRatingsFromUserSongList();
+        userRatingsAndPredictionService.populateSongListRatingsFromUserSongList(fileService.getUserList(),
+                fileService.getSongList());
 
-        fileService.removeOneDistinctRating();
+        userRatingsAndPredictionService.removeOneDistinctRating(fileService.getUserList(), fileService.getSongList());
         fileService.assertLoadedSongListContainsEnoughSongs(this.userSongNamesSelection);
-        fileService.updateRunningMeanStandardDeviation();
-        fileService.normalizeRatingWithSongs();
+        userRatingsAndPredictionService.updateRunningMeanStandardDeviation(fileService.getSongList());
+        userRatingsAndPredictionService.normalizeRatingWithSongs(fileService.getUserList(), fileService.getSongList());
 
         clusteringService = new service_Clustering(fileService.getSongList());
         clusteringService.proccessingClustering(userSongSelection, kNumberOfCentroids, false);
         findSimilarSongsToUserSelectionSongs();
     }
 
+    private void validateUserSongSelection() {
+        if (this.userSongNamesSelection.length < kNumberOfCentroids) {
+            throw new IllegalArgumentException("Number of userSongNamesSelection (" + userSongNamesSelection.length
+                    + ") needs to be greater than or equal to kNumberOfCentroids (" + kNumberOfCentroids + ").");
+        }
+    }
 
     public void validateDuplicateUserSelection() {
         Set<String> tempSet = new TreeSet<>(Arrays.asList(this.userSongNamesSelection));
         if (tempSet.size() != this.userSongNamesSelection.length) {
             throw new IllegalArgumentException("User choice song selections must be unique.");
+        }
+    }
+
+    private void validatekNumOfCentroids(int kNumOfCentorids) {
+        if (kNumOfCentorids < 1) {
+            throw new IllegalArgumentException(
+                    "kNumOfCentorids needs to be greater than 1. kNumOfCentorids = " + kNumOfCentorids);
         }
     }
 
@@ -83,41 +102,50 @@ public class SongUserServicePA6 {
 
     public void findSimilarSongsToUserSelectionSongs() {
         initializeSongsForDistances();
-        for (String userLikedSong : this.userSongNamesSelection) {
-            data_Cluster cluster = findClusterForSong(userLikedSong);
+        findCandidateSongWithBestDistance();
 
-            for (String clusterSong : cluster.getSongs()) {
-                if (!clusterSong.equals(userLikedSong)) {
-                    data_Song clusterSongObject = fileService.getSongList().get(clusterSong);
-                    data_Song userLikedSongObject = fileService.getSongList().get(userLikedSong);
-
-                    double distance = 1.0 / songSimilarityService.calcEuclideanDistance(
-                            clusterSongObject.getNormalizedRatings(),
-                            userLikedSongObject.getNormalizedRatings());
-
-                    if (distance > candidateSongsWithBestDistance.get(clusterSong)) {
-                        candidateSongsWithBestDistance.replace(clusterSong, distance);
-                    }
-                }
-            }
-        }
         List<String> songsToRemove = Arrays.asList(this.userSongNamesSelection);
         candidateSongsWithBestDistance.keySet().removeAll(songsToRemove);
 
-        candidateSongsWithBestDistance.values().removeIf(value-> value == 0.0);
+        candidateSongsWithBestDistance.values().removeIf(value -> value == 0.0);
 
         populateBestSongDistances();
     }
 
+    private void findCandidateSongWithBestDistance() {
+        for (String userLikedSong : this.userSongNamesSelection) {
+            data_Cluster cluster = findClusterForSong(userLikedSong);
+
+            getDistanceOfAllSongsInCluster(userLikedSong, cluster);
+        }
+    }
+
+    private void getDistanceOfAllSongsInCluster(String userLikedSong, data_Cluster cluster) {
+        data_Song userLikedSongObject = fileService.getSongList().get(userLikedSong);
+        ArrayList<Double> userLikedSongObjectNormRating = userLikedSongObject.getNormalizedRatings();
+
+        for (String clusterSong : cluster.getSongs()) {
+            if (!clusterSong.equals(userLikedSong)) {
+                data_Song clusterSongObject = fileService.getSongList().get(clusterSong);
+
+                double distance = 1.0 / songSimilarityService.calcEuclideanDistance(
+                        clusterSongObject.getNormalizedRatings(), userLikedSongObjectNormRating);
+
+                if (distance > candidateSongsWithBestDistance.get(clusterSong)) {
+                    candidateSongsWithBestDistance.replace(clusterSong, distance);
+                }
+            }
+        }
+    }
 
     private void populateBestSongDistances() {
-        //https://sentry.io/answers/how-to-sort-a-map-key-value-by-values-in-java/
-        
+        // https://sentry.io/answers/how-to-sort-a-map-key-value-by-values-in-java/
+
         sortByDistanceList = new ArrayList<>(candidateSongsWithBestDistance.entrySet());
         sortByDistanceList.sort(Map.Entry.comparingByValue(Comparator.reverseOrder()));
     }
 
-    private data_Cluster findClusterForSong(String userLikedSong) throws NoSuchElementException{
+    private data_Cluster findClusterForSong(String userLikedSong) {
         for (data_Cluster cluster : clusteringService.getClusterList()) {
             if (cluster.getSongs().contains(userLikedSong)) {
                 return cluster;
@@ -141,17 +169,20 @@ public class SongUserServicePA6 {
         }
     }
 
-
-     public void outputUserChoiceRecommendations(String outputFile) throws IOException {
+    public void outputUserChoiceRecommendations(String outputFile) throws IOException {
         validateArguments(outputFile);
         service_CSVPrinter printerService = null;
 
         try {
             printerService = new service_CSVPrinter(outputFile);
+            int songPrintCount = 0;
+            for (Map.Entry<String, Double> song : this.sortByDistanceList) {
+                if (songPrintCount++ > 20) {
+                    break;
+                }
 
-            for (Map.Entry<String,Double> song: this.sortByDistanceList) {
-                    Object[] values = {song.getKey()};
-                    printerService.printRecord(values);
+                Object[] values = { song.getKey() };
+                printerService.printRecord(values);
             }
         } finally {
             if (printerService != null) {

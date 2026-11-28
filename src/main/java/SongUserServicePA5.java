@@ -13,7 +13,7 @@ import java.util.TreeSet;
 public class SongUserServicePA5 {
     service_UserSongCSVDataLoad fileService;
     service_UserSimilarity userSimilarityService;
-    service_UserPrediction userPredictionService;
+    service_UserRatingsAndPrediction userRatingsAndPredictionService;
     service_Clustering clusteringService;
 
     private String[] userSongNamesSelection;
@@ -22,15 +22,15 @@ public class SongUserServicePA5 {
             throws IOException {
         fileService = new service_UserSongCSVDataLoad();
         userSimilarityService = new service_UserSimilarity();
-        userPredictionService = new service_UserPrediction();
+        userRatingsAndPredictionService = new service_UserRatingsAndPrediction();
 
         fileService.loadAndCleanAndProcessFileData(inputFile);
 
         userSimilarityService.calcUserSimilarity(fileService.getUserList(), fileService.getMasterSongNameList());
 
-        userPredictionService.predictMissingUserSongRating(dontAllowEmptyUserSongPredictionRatings,
+        userRatingsAndPredictionService.predictMissingUserSongRating(dontAllowEmptyUserSongPredictionRatings,
                 userSimilarityService.getSimilarUserList());
-        userPredictionService.populateMissingRatingsWithPredictions(fileService.getUserList());
+        userRatingsAndPredictionService.populateMissingRatingsWithPredictions(fileService.getUserList());
     }
 
     public void loadAndProcessDataUserClustering(String inputFile, String[] userSongSelection) throws IOException { // PA5
@@ -40,18 +40,19 @@ public class SongUserServicePA5 {
         loadAndProcessDataPrediction(inputFile, false);
 
         fileService.assertLoadedSongListContainsSongs(this.userSongNamesSelection);
-        fileService.replaceNaNWithWeightedAverageRating();
+        userRatingsAndPredictionService.replaceNaNWithWeightedAverageRating(fileService.getUserList(), fileService.getSongList());
 
         // Up until this point, I have only been working with users and song lists in
         // the userList tree map
         // Now move all data from userList.songList treemap into the
         // songList.songEnrichedRatings ArrayList
-        fileService.populateSongListRatingsFromUserSongList();
+        userRatingsAndPredictionService.populateSongListRatingsFromUserSongList(fileService.getUserList(),
+                fileService.getSongList());
 
-        fileService.removeOneDistinctRating();
+        userRatingsAndPredictionService.removeOneDistinctRating(fileService.getUserList(), fileService.getSongList());
         fileService.assertLoadedSongListContainsEnoughSongs(this.userSongNamesSelection);
-        fileService.updateRunningMeanStandardDeviation();
-        fileService.normalizeRatingWithSongs();
+        userRatingsAndPredictionService.updateRunningMeanStandardDeviation(fileService.getSongList());
+        userRatingsAndPredictionService.normalizeRatingWithSongs(fileService.getUserList(), fileService.getSongList());
 
         clusteringService = new service_Clustering(fileService.getSongList());
         clusteringService.proccessingClustering(userSongSelection, true);

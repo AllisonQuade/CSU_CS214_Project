@@ -9,7 +9,7 @@ public class data_User extends util_CalculateMeanSDNR implements Comparable<data
 
     private String userName;
     private int userCount = 0;
-    private final TreeMap<String, Double> songList = new TreeMap<>();
+    private final TreeMap<String, Double> userSongList = new TreeMap<>();
     int songRatingCount = 0;
 
     public data_User(String newUserName) {
@@ -24,7 +24,7 @@ public class data_User extends util_CalculateMeanSDNR implements Comparable<data
         return this.userName.compareTo(other.userName);
     }
 
-    public void incrementsUserCount() {
+    public void incrementUserCount() {
         this.userCount++;
     }
 
@@ -36,18 +36,18 @@ public class data_User extends util_CalculateMeanSDNR implements Comparable<data
         return this.userCount;
     }
 
-    public TreeMap<String, Double> getSongList() {
-        return this.songList;
+    public TreeMap<String, Double> getUserSongList() {
+        return this.userSongList;
     }
 
     public int getSongRatingCount() {
         return this.songRatingCount;
     }
 
-    public void addSongAndRating(String songName, Double newRating) {
+    public void addUserSongAndRating(String songName, Double newRating) {
         validateSongName(songName);
         validateRating(newRating);
-        this.songList.put(songName, newRating);
+        this.userSongList.put(songName, newRating);
         songRatingCount++;
     }
 
@@ -55,7 +55,7 @@ public class data_User extends util_CalculateMeanSDNR implements Comparable<data
         if (util_FormatOutput.isNullOrEmpty(songName)) {
             throw new IllegalArgumentException("The parameter \"songName\" is required.");
         }
-        if (this.songList.containsKey(songName)) {
+        if (this.userSongList.containsKey(songName)) {
             throw new IllegalArgumentException("Song name '" + songName + "' already exists");
         }
     }

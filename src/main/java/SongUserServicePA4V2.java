@@ -15,7 +15,7 @@ public class SongUserServicePA4V2 {
     service_UserSongCSVDataLoad fileService;
 
     service_UserSimilarity userSimilarityService;
-    service_UserPrediction userPredictionService;
+    service_UserRatingsAndPrediction userPredictionService;
 
     private service_CSVPrinter printerService = null;
 
@@ -23,7 +23,7 @@ public class SongUserServicePA4V2 {
             throws IOException {
         fileService = new service_UserSongCSVDataLoad();
 
-        userPredictionService = new service_UserPrediction();
+        userPredictionService = new service_UserRatingsAndPrediction();
 
         userSimilarityService = new service_UserSimilarity();
 
