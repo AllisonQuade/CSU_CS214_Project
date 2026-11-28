@@ -1,6 +1,5 @@
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -13,67 +12,7 @@ public class service_UserRatingsAndPrediction {
         return userSongRatingPredictions;
     }
 
-//#region userService
-    /**
-     * Removes invalid users from data.
-     * Removes invalid user song from master song lsit if song only belonged to
-     * invalid user.
-     * 
-     * @throws IOException If unable to clean data.
-     */
-    public void dataUserCleaner(TreeMap<String, data_User> userList, List<String> masterSongNameList) throws IOException {
-        List<String> invalidUsers = new ArrayList<>();
 
-        Set<String> validUserSongs = new TreeSet<>();
-        Set<String> invalidUserSongs = new TreeSet<>();
-
-        for (Map.Entry<String, data_User> userEntry : userList.entrySet()) { // stepthrough users
-            TreeMap<String, Double> userSongList = userEntry.getValue().getUserSongList();
-
-            Boolean invalidUser = isInvalidUser(userSongList);
-
-            if (invalidUser) { // invalid user
-                invalidUserSongs.addAll(userSongList.keySet()); // merge all user songs into invalid user songs list
-                invalidUsers.add(userEntry.getKey()); // add current invalid user name to invalidUsers list
-            } else {
-                validUserSongs.addAll(userSongList.keySet());
-            }
-        }
-
-        invalidUserSongs.removeAll(validUserSongs);
-        masterSongNameList.removeAll(invalidUserSongs);
-
-        for (String user : invalidUsers) {
-            userList.remove(user);
-        }
-
-        validateCooperativeUsers(userList);
-    }
-
-    /**
-     * Determines if a user is invalid or valid.
-     * 
-     * @param userSongList     Used to stepthrough user's songs and ratings.
-     * @param currentUserSongs List of all current user songs.
-     * @param firstRating      Users first rating.
-     * @param invalidUser      Status if user invalid or valid.
-     * @return true if invalid user, false if valid.
-     */
-    private Boolean isInvalidUser(TreeMap<String, Double> userSongList) {
-        Set<Double> tempSet = new TreeSet<>(userSongList.values());
-        return tempSet.size() <= 1;
-    }
-
-    
-    /**
-     * Used to require two cooperative user to compute user similarity.
-     */
-    public void validateCooperativeUsers(TreeMap<String, data_User> userList) {
-        if (userList.size() <= 1) {
-            throw new IllegalArgumentException("at least two cooperative users are required for song similarity");
-        }
-    }
-//#endregion userService
 
     /**
      * Predict a target user's empty rating based on the most similar users rating
