@@ -46,14 +46,14 @@ public class Cs214Project {
                 SongUserServicePA2 SongUserServicePA2 = new SongUserServicePA2();
                 SongUserServicePA2.loadAndProcessFileData(input);
                 SongUserServicePA2.outputUsersSongsRatingsCSV(output);
-                System.out.println("PA2 (-a) output file \"" + output + "\" completed successfully!");
+                //System.out.println("PA2 (-a) output file \"" + output + "\" completed successfully!");
             }
             case "-u" -> {
                 // PA3
                 SongUserServicePA3V2 SongUserServicePA3 = new SongUserServicePA3V2();
                 SongUserServicePA3.loadAndProcessData(input);
                 SongUserServicePA3.outputUsersSongsRatingsCSV(output);
-                System.out.println("PA3 (-u) output file \"" + output + "\" completed successfully!");
+                //System.out.println("PA3 (-u) output file \"" + output + "\" completed successfully!");
             }
             // case "-u" -> {
             // // PA4
@@ -65,7 +65,7 @@ public class Cs214Project {
                 SongUserServicePA4V2 SongUserServicePA4V2 = new SongUserServicePA4V2();
                 SongUserServicePA4V2.loadAndProcessDataPrediction(input, true);
                 SongUserServicePA4V2.outputUsersSongsRatingPredictionsCSV(output);
-                System.out.println("PA4 (-p) output file \"" + output + "\" completed successfully!");
+                //System.out.println("PA4 (-p) output file \"" + output + "\" completed successfully!");
             }
             case "-r" -> {
                 String[] userSongSelection = new String[args.length - 3];
@@ -76,7 +76,7 @@ public class Cs214Project {
                 SongUserServicePA5 SongUserServicePA5 = new SongUserServicePA5();
                 SongUserServicePA5.loadAndProcessDataUserClustering(input, userSongSelection);
                 SongUserServicePA5.outputUserChoiceRecommendations(output);
-                System.out.println("PA5 (-r) output file \"" + output + "\" completed successfully!");
+                //System.out.println("PA5 (-r) output file \"" + output + "\" completed successfully!");
             }
             case "-s" -> {
                 int kNumOfCentroids = Integer.parseInt(args[3]);
@@ -90,14 +90,14 @@ public class Cs214Project {
 
                 SongUserServicePA6.loadAndProcessDataUserClustering(input, userSongSelection, kNumOfCentroids);
                 SongUserServicePA6.outputUserChoiceRecommendations(output);
-                System.out.println("PA6 (-s) output file \"" + output + "\" completed successfully!");
+                //System.out.println("PA6 (-s) output file \"" + output + "\" completed successfully!");
             }
             default -> {
                 // PA1
                 SongUserServicePA1 SongUserServicePA1 = new SongUserServicePA1();
                 TreeMap<String, data_Song> songList = SongUserServicePA1.loadSongsandUsersFromCSV(input);
                 SongUserServicePA1.outputUsersSongsRatingsCSV(output, songList);
-                System.out.println("PA1 output file \"" + output + "\" completed successfully!");
+                //System.out.println("PA1 output file \"" + output + "\" completed successfully!");
             }
         }
     }

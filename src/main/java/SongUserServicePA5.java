@@ -18,6 +18,10 @@ public class SongUserServicePA5 {
 
     private String[] userSongNamesSelection;
 
+    public void setUserSongNamesSelection(String[] userSongNamesSelection) {
+        this.userSongNamesSelection = userSongNamesSelection;
+    }
+
     private void loadAndProcessDataPrediction(String inputFile, boolean dontAllowEmptyUserSongPredictionRatings)
             throws IOException {
         fileService = new service_UserSongCSVDataLoad();

@@ -97,7 +97,7 @@ public class Test_SongUserServicePA2 {
     // #region outputUsersSongsRatingsCSV
     @Test
     public void test_OutputFileSuccess() throws IOException {
-        String outputFileName = "output.csv";
+        String outputFileName = "database/files/testfiles/outputfiles/output.csv";
         File file = new File(outputFileName);
         if (file.exists()) { // Delete file if it exists
             file.delete();
